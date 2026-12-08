@@ -2,18 +2,18 @@
 schema_version: 1
 project_id: python-garminconnect
 layer: immediate
-last_updated: '2026-11-05T18:42:55Z'
+last_updated: '2026-12-08T18:58:29Z'
 source: ies bye
 ---
 
 # Handoff
 
-Ultima sesion: S-20261104-001 (cerrada 2026-11-05T18:42:55Z).
+Ultima sesion: S-20261208-007 (cerrada 2026-12-08T18:58:29Z).
 
 ## Para reanudar
 
 ```bash
-ies init          # abre nueva sesion y muestra status
+ies start         # trae lo ultimo, abre sesion y muestra status
 ies status        # revisa bloqueos y siguiente accion
 ies task add      # crea la siguiente task
 ```

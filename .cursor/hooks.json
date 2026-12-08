@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "sh .ies/hooks/pre-tool-use.sh --format cursor",
+        "timeout": 30,
+        "failClosed": true
+      }
+    ],
+    "beforeReadFile": [
+      {
+        "command": "sh .ies/hooks/pre-tool-use.sh --format cursor",
+        "timeout": 30,
+        "failClosed": true
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "sh .ies/hooks/pre-tool-use.sh --format cursor",
+        "timeout": 30,
+        "matcher": "Write|Delete",
+        "failClosed": true
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "sh .ies/hooks/post-tool-use.sh --format cursor",
+        "timeout": 120
+      }
+    ],
+    "stop": [
+      {
+        "command": "sh .ies/hooks/stop.sh --format cursor",
+        "timeout": 60
+      }
+    ],
+    "sessionStart": [
+      {
+        "command": "sh .ies/hooks/session-start.sh --format cursor",
+        "timeout": 30
+      }
+    ]
+  }
+}
