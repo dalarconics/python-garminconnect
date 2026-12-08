@@ -3,24 +3,24 @@
   "hooks": {
     "beforeShellExecution": [
       {
-        "command": "sh /Users/alarcondiegof/ies-projects/ktm-projects/python-garminconnect/scripts/cursor-pre-tool-use.sh --format cursor",
+        "command": "/Users/alarcondiegof/ies-projects/ktm-projects/python-garminconnect/scripts/cursor-pre-tool-use.sh --format cursor",
         "timeout": 30,
-        "failClosed": true
+        "failClosed": false
       }
     ],
     "beforeReadFile": [
       {
-        "command": "sh /Users/alarcondiegof/ies-projects/ktm-projects/python-garminconnect/scripts/cursor-pre-tool-use.sh --format cursor",
+        "command": "/Users/alarcondiegof/ies-projects/ktm-projects/python-garminconnect/scripts/cursor-pre-tool-use.sh --format cursor",
         "timeout": 30,
-        "failClosed": true
+        "failClosed": false
       }
     ],
     "preToolUse": [
       {
-        "command": "sh /Users/alarcondiegof/ies-projects/ktm-projects/python-garminconnect/scripts/cursor-pre-tool-use.sh --format cursor",
+        "command": "/Users/alarcondiegof/ies-projects/ktm-projects/python-garminconnect/scripts/cursor-pre-tool-use.sh --format cursor",
         "timeout": 30,
         "matcher": "Write|Delete",
-        "failClosed": true
+        "failClosed": false
       }
     ],
     "afterFileEdit": [

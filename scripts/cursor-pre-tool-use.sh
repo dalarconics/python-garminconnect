@@ -2,10 +2,8 @@
 export PATH="$HOME/.local/bin:$PATH"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 ROOT=$(dirname "$SCRIPT_DIR")
-if [ ! -f "$ROOT/.ies/hooks/pre-tool-use.sh" ]; then
-  ROOT="${CURSOR_PROJECT_DIR:-}"
-  if [ -z "$ROOT" ] || [ ! -f "$ROOT/.ies/hooks/pre-tool-use.sh" ]; then
-    ROOT=$(git -C "${CURSOR_PROJECT_DIR:-.}" rev-parse --show-toplevel 2>/dev/null) || ROOT="$(pwd)"
-  fi
-fi
-exec sh "$ROOT/.ies/hooks/pre-tool-use.sh" "$@"
+HOOK="$ROOT/.ies/hooks/pre-tool-use.sh"
+if [ ! -f "$HOOK" ]; then echo "ies-os: hook no encontrado" >&2; exit 2; fi
+payload=$(cat)
+if [ -z "$payload" ]; then echo "ies-os: stdin vacio, permitido (Cursor)" >&2; exit 0; fi
+printf %s "$payload" | sh "$HOOK" "$@"

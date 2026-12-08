@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "sh /Users/alarcondiegof/ies-projects/ktm-projects/python-garminconnect/scripts/cursor-pre-tool-use.sh --format cursor",
+        "timeout": 30,
+        "failClosed": true
+      }
+    ],
+    "beforeReadFile": [
+      {
+        "command": "sh /Users/alarcondiegof/ies-projects/ktm-projects/python-garminconnect/scripts/cursor-pre-tool-use.sh --format cursor",
+        "timeout": 30,
+        "failClosed": true
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "sh /Users/alarcondiegof/ies-projects/ktm-projects/python-garminconnect/scripts/cursor-pre-tool-use.sh --format cursor",
+        "timeout": 30,
+        "matcher": "Write|Delete",
+        "failClosed": true
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "sh /Users/alarcondiegof/ies-projects/ktm-projects/python-garminconnect/.ies/hooks/post-tool-use.sh --format cursor",
+        "timeout": 120
+      }
+    ],
+    "stop": [
+      {
+        "command": "sh /Users/alarcondiegof/ies-projects/ktm-projects/python-garminconnect/.ies/hooks/stop.sh --format cursor",
+        "timeout": 60
+      }
+    ],
+    "sessionStart": [
+      {
+        "command": "sh /Users/alarcondiegof/ies-projects/ktm-projects/python-garminconnect/.ies/hooks/session-start.sh --format cursor",
+        "timeout": 30
+      }
+    ]
+  }
+}

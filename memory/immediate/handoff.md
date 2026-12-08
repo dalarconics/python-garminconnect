@@ -2,13 +2,13 @@
 schema_version: 1
 project_id: python-garminconnect
 layer: immediate
-last_updated: '2026-12-08T21:41:45Z'
+last_updated: '2026-12-08T21:45:57Z'
 source: ies bye
 ---
 
 # Handoff
 
-Ultima sesion: S-20261208-010 (cerrada 2026-12-08T21:41:45Z).
+Ultima sesion: S-20261208-011 (cerrada 2026-12-08T21:45:57Z).
 
 ## Para reanudar
 
