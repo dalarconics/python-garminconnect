@@ -1,5 +1,3 @@
-# Historial de cambios de Tri-Coach
-
 Todos los cambios notables en este proyecto se documentan en este archivo.
 
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y este proyecto se adhiere a [Semantic Versioning (SemVer)](https://semver.org/lang/es/).
@@ -13,6 +11,13 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 > La versión canónica del sistema vive en `apps/web/package.json` y se incrementa en MINOR para cada PR de funcionalidad y en PATCH para PRs de corrección o parches.
 
 ---
+
+## [0.7.1] - 2026-12-08
+
+Versión parche: tarjetas **Mes** y **Mes anterior** en Inicio (Hoy); despliegue en Vercel.
+
+### Añadido
+- **Inicio (Hoy)**: Tarjetas **Mes** y **Mes anterior** bajo Hoy con promedios acumulados (sueño, puntuación de sueño, HRV, estrés, Δ Body Battery, ACWR, VO₂max) y % días en VERDE (`MonthPeriodCard`, `fetchHomeMonthPeriods`).
 
 ## [0.7.0] - 2026-11-02
 

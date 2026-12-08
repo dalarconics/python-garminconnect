@@ -243,6 +243,156 @@ export function calculateMonthlySummary(
  * Adaptador de infraestructura para obtener los últimos 30 días de métricas fisiológicas
  * desde Supabase y construir el resumen y distribución de zonas mensual.
  */
+
+const MONTHS_ES = [
+  "enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+];
+
+export function calendarMonthDateRange(
+  year: number,
+  month: number,
+  clampEndIso?: string | null
+): { start: string; end: string } {
+  const mm = String(month).padStart(2, "0");
+  const start = `${year}-${mm}-01`;
+  const lastDay = new Date(year, month, 0).getDate();
+  let end = `${year}-${mm}-${String(lastDay).padStart(2, "0")}`;
+  if (clampEndIso && clampEndIso < end) end = clampEndIso;
+  return { start, end };
+}
+
+export function parseYearMonthFromIso(iso: string): { year: number; month: number } {
+  const [y, m] = iso.split("-").map((p) => Number(p));
+  return { year: y, month: m };
+}
+
+export function previousCalendarMonth(year: number, month: number): { year: number; month: number } {
+  return month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
+}
+
+export function formatMonthYearEs(year: number, month: number): string {
+  return `${MONTHS_ES[month - 1] ?? month} ${year}`;
+}
+
+export type MonthPeriodSnapshot = {
+  title: string;
+  periodLabel: string;
+  rangeStart: string;
+  rangeEnd: string;
+  rows: MonthlyTrendRow[];
+  distribution: MonthlyZoneDistribution;
+  summary: MonthlySummary;
+};
+
+function mapReadinessToTrendRows(
+  readinessRows: ReadinessDailyDbRow[],
+  loadByDate: Map<string, TrainingLoadDbRow>
+): MonthlyTrendRow[] {
+  return readinessRows.map((r) => {
+    const load = loadByDate.get(r.readiness_date);
+    return {
+      date: r.readiness_date,
+      dateFormatted: formatDateEsCO(r.readiness_date),
+      zone: r.zone,
+      scoreOk: r.score_ok,
+      hrv: r.hrv,
+      sleepHours: r.sleep_h,
+      sleepScore: r.sleep_score,
+      stress: r.stress,
+      bbChange: r.bb_change,
+      acwr: load?.acwr ?? null,
+      vo2max: load?.vo2max ?? null,
+    };
+  });
+}
+
+async function fetchReadinessRowsInRange(start: string, end: string, userId: string) {
+  const { data, error } = await supabase
+    .from("readiness_daily")
+    .select("readiness_date, zone, score_ok, hrv, bb_change, sleep_h, sleep_score, stress, thresholds")
+    .eq("user_id", userId)
+    .gte("readiness_date", start)
+    .lte("readiness_date", end)
+    .order("readiness_date", { ascending: false });
+  if (error) return { rows: [] as ReadinessDailyDbRow[], error: error.message };
+  return { rows: (data || []) as ReadinessDailyDbRow[] };
+}
+
+async function fetchLoadRowsInRange(start: string, end: string, userId: string) {
+  const { data } = await supabase
+    .from("training_load")
+    .select("load_date, acwr, vo2max, status_phrase")
+    .eq("user_id", userId)
+    .gte("load_date", start)
+    .lte("load_date", end);
+  return (data || []) as TrainingLoadDbRow[];
+}
+
+export async function fetchHomeMonthPeriods(todayIso: string, userId: string = MVP_USER_ID) {
+  const empty = (title: string, label: string, start: string, end: string): MonthPeriodSnapshot => {
+    const rows: MonthlyTrendRow[] = [];
+    return {
+      title,
+      periodLabel: label,
+      rangeStart: start,
+      rangeEnd: end,
+      rows,
+      distribution: calculateMonthlyZoneDistribution(rows),
+      summary: calculateMonthlySummary(rows),
+    };
+  };
+  try {
+    const { year, month } = parseYearMonthFromIso(todayIso);
+    const prev = previousCalendarMonth(year, month);
+    const curRange = calendarMonthDateRange(year, month, todayIso);
+    const prevRange = calendarMonthDateRange(prev.year, prev.month, null);
+    const [curReady, prevReady, curLoad, prevLoad] = await Promise.all([
+      fetchReadinessRowsInRange(curRange.start, curRange.end, userId),
+      fetchReadinessRowsInRange(prevRange.start, prevRange.end, userId),
+      fetchLoadRowsInRange(curRange.start, curRange.end, userId),
+      fetchLoadRowsInRange(prevRange.start, prevRange.end, userId),
+    ]);
+    const build = (
+      title: string,
+      y: number,
+      m: number,
+      range: { start: string; end: string },
+      readinessRows: ReadinessDailyDbRow[],
+      loadRows: TrainingLoadDbRow[]
+    ): MonthPeriodSnapshot => {
+      const loadByDate = new Map(loadRows.map((r) => [r.load_date, r]));
+      const trendRows = mapReadinessToTrendRows(readinessRows, loadByDate);
+      const days = trendRows.length;
+      return {
+        title,
+        periodLabel: `${formatMonthYearEs(y, m)} · ${days} día${days === 1 ? "" : "s"}`,
+        rangeStart: range.start,
+        rangeEnd: range.end,
+        rows: trendRows,
+        distribution: calculateMonthlyZoneDistribution(trendRows),
+        summary: calculateMonthlySummary(trendRows, readinessRows[0]?.thresholds || undefined),
+      };
+    };
+    return {
+      currentMonth: build("Mes", year, month, curRange, curReady.rows, curLoad),
+      previousMonth: build("Mes anterior", prev.year, prev.month, prevRange, prevReady.rows, prevLoad),
+      error: curReady.error || prevReady.error || null,
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Error desconocido";
+    const { year, month } = parseYearMonthFromIso(todayIso);
+    const prev = previousCalendarMonth(year, month);
+    const curRange = calendarMonthDateRange(year, month, todayIso);
+    const prevRange = calendarMonthDateRange(prev.year, prev.month, null);
+    return {
+      currentMonth: empty("Mes", formatMonthYearEs(year, month), curRange.start, curRange.end),
+      previousMonth: empty("Mes anterior", formatMonthYearEs(prev.year, prev.month), prevRange.start, prevRange.end),
+      error: message,
+    };
+  }
+}
+
 export async function fetchMonthlyTrend(
   userId: string = MVP_USER_ID
 ): Promise<{
@@ -287,22 +437,7 @@ export async function fetchMonthlyTrend(
 
     const readinessRows = (readinessRes.data || []) as ReadinessDailyDbRow[];
 
-    const rows: MonthlyTrendRow[] = readinessRows.map((r) => {
-      const load = loadByDate.get(r.readiness_date);
-      return {
-        date: r.readiness_date,
-        dateFormatted: formatDateEsCO(r.readiness_date),
-        zone: r.zone,
-        scoreOk: r.score_ok,
-        hrv: r.hrv,
-        sleepHours: r.sleep_h,
-        sleepScore: r.sleep_score,
-        stress: r.stress,
-        bbChange: r.bb_change,
-        acwr: load?.acwr ?? null,
-        vo2max: load?.vo2max ?? null,
-      };
-    });
+    const rows = mapReadinessToTrendRows(readinessRows, loadByDate);
 
     const latestThresholds = readinessRows[0]?.thresholds || undefined;
     const distribution = calculateMonthlyZoneDistribution(rows);

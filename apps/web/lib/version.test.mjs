@@ -14,26 +14,26 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = path.resolve(__dirname, "..");
 
-test("apps/web/package.json y package-lock.json tienen version 0.7.0", () => {
+test("apps/web/package.json y package-lock.json tienen version 0.7.1", () => {
   const pkgPath = path.join(webRoot, "package.json");
   const lockPath = path.join(webRoot, "package-lock.json");
 
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
-  assert.strictEqual(pkg.version, "0.7.0", "package.json debe tener version 0.7.0");
-  assert.strictEqual(CURRENT_APP_VERSION, "0.7.0");
-  assert.strictEqual(PREVIOUS_APP_VERSION, "0.6.0");
+  assert.strictEqual(pkg.version, "0.7.1", "package.json debe tener version 0.7.1");
+  assert.strictEqual(CURRENT_APP_VERSION, "0.7.1");
+  assert.strictEqual(PREVIOUS_APP_VERSION, "0.7.0");
 
   const lock = JSON.parse(fs.readFileSync(lockPath, "utf-8"));
-  assert.strictEqual(lock.version, "0.7.0", "package-lock.json raiz debe tener version 0.7.0");
+  assert.strictEqual(lock.version, "0.7.1", "package-lock.json raiz debe tener version 0.7.1");
   assert.ok(lock.packages && lock.packages[""], "package-lock.json debe tener entrada packages['']");
   assert.strictEqual(
     lock.packages[""].version,
-    "0.7.0",
-    "package-lock.json packages[''] debe tener version 0.7.0"
+    "0.7.1",
+    "package-lock.json packages[''] debe tener version 0.7.1"
   );
 });
 
-test("apps/web/CHANGELOG.md cubre 0.1.0, 0.2.0, 0.3.0, 0.4.0-rc.1, 0.4.0-rc.2, 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.6.0 y 0.7.0 con alcance integral del stack", () => {
+test("apps/web/CHANGELOG.md cubre 0.1.0, 0.2.0, 0.3.0, 0.4.0-rc.1, 0.4.0-rc.2, 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.7.0 y 0.7.1 con alcance integral del stack", () => {
   const changelogPath = path.join(webRoot, "CHANGELOG.md");
   assert.ok(fs.existsSync(changelogPath), "apps/web/CHANGELOG.md debe existir");
 
@@ -75,7 +75,7 @@ test("apps/web/CHANGELOG.md cubre 0.1.0, 0.2.0, 0.3.0, 0.4.0-rc.1, 0.4.0-rc.2, 0
   assert.match(content, /T-0046/);
 });
 
-test("apps/web/README.md contiene seccion 'Version y cambios' con version 0.7.0 y enlace a CHANGELOG.md", () => {
+test("apps/web/README.md contiene seccion 'Version y cambios' con version 0.7.1 y enlace a CHANGELOG.md", () => {
   const readmePath = path.join(webRoot, "README.md");
   assert.ok(fs.existsSync(readmePath), "apps/web/README.md debe existir");
 
@@ -86,34 +86,34 @@ test("apps/web/README.md contiene seccion 'Version y cambios' con version 0.7.0 
   assert.match(content, /CHANGELOG\.md/);
 });
 
-test("La version del dashboard en package.json genera 'v0.7.0'", () => {
+test("La version del dashboard en package.json genera 'v0.7.1'", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(webRoot, "package.json"), "utf-8"));
   const versionFormatted = `v${pkg.version}`;
-  assert.strictEqual(versionFormatted, "v0.7.0");
+  assert.strictEqual(versionFormatted, "v0.7.1");
 });
 
-test("versionInfo parsea CHANGELOG.md y expone version actual (0.7.0 · 2026-11-02) y version anterior (0.6.0 · 2026-10-25)", () => {
+test("versionInfo parsea CHANGELOG.md y expone version actual (0.7.1 · 2026-12-08) y version anterior (0.7.0 · 2026-11-02)", () => {
   const versions = getSystemVersions();
-  assert.strictEqual(versions.current.version, "0.7.0");
-  assert.strictEqual(versions.current.date, "2026-11-02");
+  assert.strictEqual(versions.current.version, "0.7.1");
+  assert.strictEqual(versions.current.date, "2026-12-08");
   assert.ok(versions.previous !== null);
-  assert.strictEqual(versions.previous.version, "0.6.0");
-  assert.strictEqual(versions.previous.date, "2026-10-25");
+  assert.strictEqual(versions.previous.version, "0.7.0");
+  assert.strictEqual(versions.previous.date, "2026-11-02");
 });
 
 test("formatVersionDisplay formatea lineas de version para DashboardNav con y sin commit SHA", () => {
   const versions = {
-    current: { version: "0.7.0", date: "2026-11-02" },
-    previous: { version: "0.6.0", date: "2026-10-25" },
+    current: { version: "0.7.1", date: "2026-12-08" },
+    previous: { version: "0.7.0", date: "2026-11-02" },
   };
 
   const withSha = formatVersionDisplay(versions, "b13aa16");
-  assert.strictEqual(withSha.currentLine, "v0.7.0 · b13aa16 · 2026-11-02");
-  assert.strictEqual(withSha.previousLine, "Ant: v0.6.0 · 2026-10-25");
+  assert.strictEqual(withSha.currentLine, "v0.7.1 · b13aa16 · 2026-12-08");
+  assert.strictEqual(withSha.previousLine, "Ant: v0.7.0 · 2026-11-02");
 
   const withoutSha = formatVersionDisplay(versions, null);
-  assert.strictEqual(withoutSha.currentLine, "v0.7.0 · 2026-11-02");
-  assert.strictEqual(withoutSha.previousLine, "Ant: v0.6.0 · 2026-10-25");
+  assert.strictEqual(withoutSha.currentLine, "v0.7.1 · 2026-12-08");
+  assert.strictEqual(withoutSha.previousLine, "Ant: v0.7.0 · 2026-11-02");
 });
 
 test("DashboardNav.tsx expone estructura para mostrar version actual y version previa con sus clases CSS", () => {

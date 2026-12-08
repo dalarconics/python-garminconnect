@@ -1,8 +1,10 @@
 import { CoachChat } from "@/components/CoachChat";
 import { LastActivityCard } from "@/components/LastActivityCard";
 import { RecoveryMilestonesCard } from "@/components/RecoveryMilestonesCard";
+import { MonthPeriodCard } from "@/components/MonthPeriodCard";
 import { TodayCard } from "@/components/TodayCard";
 import { fetchDashboard } from "@/lib/dashboard";
+import { fetchHomeMonthPeriods } from "@/lib/tendencia";
 import { formatLastUpdatedLabel, latestTimestamp, todayBogotaIso } from "@/lib/lastUpdated";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +44,7 @@ export default async function HomePage() {
   );
   const ruleIdx = dateLabel !== "—" ? new Date(dateLabel).getDay() % RULES.length : 0;
   const todayIso = dateLabel !== "—" ? dateLabel : todayBogotaIso();
+  const monthPeriods = await fetchHomeMonthPeriods(todayIso);
 
   const metrics = [
     {
@@ -100,6 +103,22 @@ export default async function HomePage() {
         statusPhrase={training.status_phrase}
         acwr={training.acwr}
         vo2max={training.vo2max}
+      />
+
+      <MonthPeriodCard
+        title={monthPeriods.currentMonth.title}
+        periodLabel={monthPeriods.currentMonth.periodLabel}
+        summary={monthPeriods.currentMonth.summary}
+        distribution={monthPeriods.currentMonth.distribution}
+        thresholds={th}
+      />
+
+      <MonthPeriodCard
+        title={monthPeriods.previousMonth.title}
+        periodLabel={monthPeriods.previousMonth.periodLabel}
+        summary={monthPeriods.previousMonth.summary}
+        distribution={monthPeriods.previousMonth.distribution}
+        thresholds={th}
       />
 
       <LastActivityCard activity={payload.last_activity} />

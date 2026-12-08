@@ -72,6 +72,16 @@ test("REQ-014 / P14: Contenedor centrado max-width 1120px y padding responsive e
   );
 });
 
+test("HOME: calendarMonthDateRange respeta mes y cierre parcial", async () => {
+  const { calendarMonthDateRange, formatMonthYearEs } = await import("../../lib/tendencia.ts");
+  const r = calendarMonthDateRange(2026, 12, "2026-12-08");
+  assert.strictEqual(r.start, "2026-12-01");
+  assert.strictEqual(r.end, "2026-12-08");
+  const full = calendarMonthDateRange(2026, 2, null);
+  assert.strictEqual(full.end, "2026-02-28");
+  assert.match(formatMonthYearEs(2026, 12), /diciembre 2026/);
+});
+
 test("REQ-015 / P15: calculateMonthlyZoneDistribution calcula proporciones y conteos exactos de zonas", async () => {
   const { calculateMonthlyZoneDistribution } = await import("../../lib/tendencia.ts");
 

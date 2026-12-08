@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const CURRENT_APP_VERSION = "0.7.0";
-export const PREVIOUS_APP_VERSION = "0.6.0";
+export const CURRENT_APP_VERSION = "0.7.1";
+export const PREVIOUS_APP_VERSION = "0.7.0";
 
 export type ReleaseVersion = {
   version: string;
@@ -61,7 +61,7 @@ export function getSystemVersions(customContent?: string): SystemVersions {
 
   if (!content) {
     return {
-      current: { version: CURRENT_APP_VERSION, date: "2026-11-02" },
+      current: { version: CURRENT_APP_VERSION, date: "2026-12-08" },
       previous: { version: PREVIOUS_APP_VERSION, date: "2026-10-25" },
     };
   }
