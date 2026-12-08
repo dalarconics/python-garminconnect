@@ -114,3 +114,16 @@ paused_time: 0.0
 overhead_time: 0.0
 result: success
 ```
+
+## session S-20261208-008 (2026-12-08T18:58:29Z)
+
+```yaml
+recorded_at: '2026-12-08T18:58:29Z'
+scope: session
+scope_id: S-20261208-008
+wall_time: 0.0
+active_time: 0.0
+paused_time: 0.0
+overhead_time: 0.0
+result: success
+```
