@@ -2,7 +2,7 @@
 schema_version: 1
 project_id: python-garminconnect
 layer: mid
-last_updated: '2026-12-08T18:58:29Z'
+last_updated: '2026-12-08T21:41:45Z'
 source: ies metrics
 confidence: n/a
 ---
@@ -121,6 +121,32 @@ result: success
 recorded_at: '2026-12-08T18:58:29Z'
 scope: session
 scope_id: S-20261208-008
+wall_time: 0.0
+active_time: 0.0
+paused_time: 0.0
+overhead_time: 0.0
+result: success
+```
+
+## session S-20261208-009 (2026-12-08T18:58:37Z)
+
+```yaml
+recorded_at: '2026-12-08T18:58:37Z'
+scope: session
+scope_id: S-20261208-009
+wall_time: 0.0
+active_time: 0.0
+paused_time: 0.0
+overhead_time: 0.0
+result: success
+```
+
+## session S-20261208-010 (2026-12-08T21:41:45Z)
+
+```yaml
+recorded_at: '2026-12-08T21:41:45Z'
+scope: session
+scope_id: S-20261208-010
 wall_time: 0.0
 active_time: 0.0
 paused_time: 0.0
